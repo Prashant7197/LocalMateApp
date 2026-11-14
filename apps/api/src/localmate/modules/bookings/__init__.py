@@ -1,0 +1,1 @@
+"""Concurrency-safe booking lifecycle."""

@@ -1,0 +1,1 @@
+"""LocalMate AI backend."""

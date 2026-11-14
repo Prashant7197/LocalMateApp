@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "LocalMate AI",
+    "slug": "localmate-ai",
+    "scheme": "localmate",
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "LocalMate uses your location only during an active tour after you consent.",
+          "locationAlwaysAndWhenInUsePermission": "LocalMate can share your location during an active tour while the app is in the background."
+        }
+      ],
+      "expo-secure-store",
+      "expo-status-bar",
+      "expo-video"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "localmate-api"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "alembic>=1.16,<2", "asyncpg>=0.30,<1", "celery>=5.5,<6",
+  "email-validator>=2.2,<3", "fastapi>=0.116,<1", "geoalchemy2>=0.18,<1",
+  "httpx>=0.28,<1", "pyjwt>=2.10,<3",
+  "boto3>=1.40,<2", "pwdlib[argon2]>=0.2,<1", "pydantic-settings>=2.10,<3",
+  "python-multipart>=0.0.20,<1", "redis>=6,<7",
+  "reportlab>=4.4,<5",
+  "prometheus-client>=0.22,<1", "sentry-sdk[fastapi]>=2.35,<3",
+  "opentelemetry-api>=1.36,<2", "opentelemetry-sdk>=1.36,<2",
+  "opentelemetry-exporter-otlp-proto-http>=1.36,<2",
+  "opentelemetry-instrumentation-fastapi>=0.57b0,<1",
+  "sqlalchemy[asyncio]>=2.0,<3", "structlog>=25,<26", "uvicorn[standard]>=0.35,<1"
+]
+
+[project.optional-dependencies]
+dev = ["aiosqlite>=0.21,<1", "httpx>=0.28,<1", "mypy>=1.17,<2", "pytest>=9.0.3,<10", "pytest-asyncio>=1.1,<2", "ruff>=0.12,<1", "types-reportlab>=4.4,<5", "pip-audit>=2.9,<3"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/localmate"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC"]
+[tool.ruff.lint.per-file-ignores]
+"migrations/versions/*.py" = ["E501"]
+# Demo dataset: prose strings in data records.
+"src/localmate/demo/dataset.py" = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+asyncio_mode = "auto"

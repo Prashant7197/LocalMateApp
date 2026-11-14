@@ -1,0 +1,28 @@
+{
+  "name": "localmate-ai",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "apps/mobile"
+  ],
+  "scripts": {
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "demo:status": "docker compose exec api python -m localmate.demo status",
+    "seed:demo": "docker compose exec api python -m localmate.demo seed",
+    "cleanup:demo": "docker compose exec api python -m localmate.demo cleanup"
+  },
+  "devDependencies": {
+    "prettier": "3.6.2"
+  },
+  "overrides": {
+    "react-native-safe-area-context": "5.6.2",
+    "react-native-screens": "4.16.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

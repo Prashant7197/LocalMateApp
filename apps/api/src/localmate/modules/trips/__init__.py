@@ -1,0 +1,1 @@
+"""Collaborative trip planning domain."""

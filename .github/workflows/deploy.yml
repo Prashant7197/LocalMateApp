@@ -1,0 +1,44 @@
+name: Deploy
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        {
+          description: Target environment,
+          type: choice,
+          options: [staging, production],
+          required: true,
+        }
+      image_digest:
+        {
+          description: Previously scanned immutable image digest,
+          required: true,
+        }
+permissions: { contents: read, id-token: write }
+concurrency:
+  { group: 'deploy-${{ inputs.environment }}', cancel-in-progress: false }
+jobs:
+  deploy:
+    environment: '${{ inputs.environment }}'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate immutable digest
+        run: test "${{ inputs.image_digest }}" != "" && echo "${{ inputs.image_digest }}" | grep -q '@sha256:'
+      - name: Authenticate to cluster
+        env:
+          KUBECONFIG_B64: '${{ secrets.KUBECONFIG_B64 }}'
+        run: |
+          test -n "$KUBECONFIG_B64"
+          echo "$KUBECONFIG_B64" | base64 --decode > "$RUNNER_TEMP/kubeconfig"
+          chmod 600 "$RUNNER_TEMP/kubeconfig"
+          echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
+      - name: Singleton migration
+        if: success()
+        env:
+          IMAGE_DIGEST: '${{ inputs.image_digest }}'
+          RELEASE: '${{ github.run_number }}'
+        run: envsubst < deploy/kubernetes/migration-job.yaml | kubectl apply -f - && kubectl wait --for=condition=complete "job/localmate-migration-$RELEASE" --timeout=10m
+      - name: Rolling deployment
+        if: success()
+        run: kubectl set image deployment/localmate-api api="${{ inputs.image_digest }}" && kubectl rollout status deployment/localmate-api --timeout=10m
